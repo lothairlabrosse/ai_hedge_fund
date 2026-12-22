@@ -492,3 +492,59 @@ On the same tape the frozen portfolio of `research/portfolio/2026-12-15.json`
 — bought on the 14 December closes, 9 999.40 $ invested in six lines — marks
 at 9 799.37 $, or **-2.01 %** (`hedge_fund.portfolio.frozen ... NVDA=119.22
 MSFT=422.28 AMZN=250.87 JPM=290.41 XOM=146.63 WMT=120.36`).
+
+## The next session — mercredi 23 décembre 2026, written before the open
+
+The same twenty names, bulletins generated on 22 December at 18:48 ET from the
+2026-12-22 close — before the open, so these are the bet and not a reading of
+it. Each one carries the pre-registration note (`written before the 09:30 ET
+open on 2026-12-23 … Do not edit after 09:30 ET`); the generator reads its own
+clock, and a bulletin written after 09:30 would have carried the reconstruction
+note instead. One command, twenty names:
+
+```bash
+../.venv/bin/python -m hedge_fund.paper.bulletin --session 2026-12-23 \
+  --ticker AAPL --ticker AMZN --ticker AVGO --ticker BAC --ticker CAT \
+  --ticker DIS --ticker GOOGL --ticker JNJ --ticker JPM --ticker KO \
+  --ticker META --ticker MSFT --ticker NVDA --ticker ORCL --ticker PFE \
+  --ticker PG --ticker TSLA --ticker UNH --ticker WMT --ticker XOM
+```
+
+| ticker | clôture 22/12 | ATR14 | le creux | le creux profond | la cassure | l'appui | le gap sous |
+|--------|-------:|------:|--------:|--------:|--------:|--------:|--------:|
+| AAPL  | 341.54 |  6.84 | 338.12 | 336.41 | 343.59 | 340.72 | 336.42 |
+| AMZN  | 272.83 |  6.08 | 269.79 | 268.27 | 274.65 | 269.88 | 268.74 |
+| AVGO  | 388.94 | 14.71 | 381.59 | 377.91 | 393.35 | 378.66 | 383.11 |
+| BAC   |  46.53 |  1.01 |  46.03 |  45.77 |  46.83 |  46.25 |  45.83 |
+| CAT   | 574.32 | 15.07 | 566.79 | 563.02 | 578.84 | 563.42 | 565.71 |
+| DIS   | 132.15 |  2.27 | 131.02 | 130.45 | 132.83 | 131.31 | 130.17 |
+| GOOGL | 289.92 |  7.54 | 286.15 | 284.27 | 292.18 | 286.72 | 285.57 |
+| JNJ   | 254.42 |  5.30 | 251.77 | 250.45 | 256.01 | 254.17 | 250.60 |
+| JPM   | 307.50 |  6.51 | 304.25 | 302.62 | 309.45 | 304.50 | 302.89 |
+| KO    |  93.28 |  1.43 |  92.57 |  92.21 |  93.71 |  92.79 |  91.88 |
+| META  | 732.04 | 20.97 | 721.56 | 716.31 | 738.33 | 725.08 | 721.06 |
+| MSFT  | 458.91 | 11.97 | 452.93 | 449.93 | 462.50 | 455.35 | 452.03 |
+| NVDA  | 134.93 |  5.70 | 132.08 | 130.66 | 136.64 | 133.89 | 132.91 |
+| ORCL  | 118.06 |  5.18 | 115.47 | 114.18 | 119.61 | 116.13 | 116.29 |
+| PFE   |  26.27 |  0.63 |  25.96 |  25.80 |  26.46 |  26.17 |  25.88 |
+| PG    | 173.94 |  2.40 | 172.74 | 172.14 | 174.66 | 173.58 | 171.33 |
+| TSLA  | 392.16 | 14.18 | 385.07 | 381.53 | 396.41 | 382.68 | 386.28 |
+| UNH   | 344.11 |  9.42 | 339.40 | 337.05 | 346.94 | 343.93 | 338.95 |
+| WMT   | 122.94 |  2.28 | 121.80 | 121.23 | 123.62 | 121.72 | 121.10 |
+| XOM   | 158.67 |  2.56 | 157.39 | 156.75 | 159.44 | 157.79 | 156.29 |
+
+Two gates the reference settles on its own, before any open:
+
+- **L'excès de baisse** is armed for none of the twenty: no name is down 5 % on
+  five days (the weakest are PFE −1.20 %, JNJ −0.49 %, KO −0.05 %) — the
+  family writes, and watches.
+- **La suite de hausse** is armed for ten: close above the 20-day mean —
+  AMZN, AVGO, CAT, DIS, GOOGL, META, ORCL, PG, TSLA, XOM.
+
+**Le gap** (ouverture sous la dernière colonne) and **Le retour au-dessus** (à
+11:00) stay conditional on the tape; **Le scalp du matin** starts every day;
+**Le spectateur** never trades. Settling is the evening's:
+
+```bash
+../.venv/bin/python -m hedge_fund.paper.tournament --session 2026-12-23
+```

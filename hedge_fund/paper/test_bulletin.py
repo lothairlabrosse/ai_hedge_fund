@@ -99,6 +99,19 @@ def test_the_reference_is_read_before_the_session_and_never_on_it():
     assert reference_of(pd.concat([frame, day], ignore_index=True), session) == reference
 
 
+def test_the_note_tells_a_pre_registration_from_a_reconstruction():
+    before = build_bulletin("XOM", "2026-12-15", XOM_REFERENCE, frozen_at="2026-12-15T08:49:22-05:00")
+    assert before["frozen_note"] == (
+        "Ten traders, written before the 09:30 ET open on 2026-12-15. Levels come from the "
+        "2026-12-14 close (151.23) and ATR14 2.58. Do not edit after 09:30 ET."
+    )
+    after = build_bulletin("XOM", "2026-12-15", XOM_REFERENCE, frozen_at="2026-12-16T16:24:09-05:00")
+    assert "a reconstruction, not a pre-registration" in after["frozen_note"]
+    # the open itself is not "before the open": at 09:30 ET the session has begun
+    at_open = build_bulletin("XOM", "2026-12-15", XOM_REFERENCE, frozen_at="2026-12-15T09:30:00-05:00")
+    assert "reconstruction" in at_open["frozen_note"]
+
+
 def test_a_generated_bulletin_settles_on_a_tape():
     board = build_bulletin("XOM", "2026-12-15", XOM_REFERENCE)
     bars = pd.DataFrame(

@@ -5,7 +5,8 @@ This module writes the bulletin those numbers imply from the daily bars that
 end the session before — the same hindsight-free construction as
 :func:`hedge_fund.paper.plan_audit.auto_levels`, extended to the ten families
 of the tournament. A bulletin generated after the fact is a reconstruction,
-not a pre-registration, and its ``frozen_note`` says so.
+not a pre-registration, and its ``frozen_note`` says so; one written before the
+09:30 ET open on its session is the pre-registration itself and says that.
 """
 
 from __future__ import annotations
@@ -256,11 +257,22 @@ def build_bulletin(ticker: str, session: str, reference: dict[str, Any], *,
     ]
 
     now = frozen_at or datetime.now(NEW_YORK).isoformat(timespec="seconds")
-    note = (
-        f"The ten families of the tournament, generated on {now[:10]} from the "
-        f"{reference.get('prior_session')} close ({close:.2f}) and ATR14 ({atr:.2f}). "
-        f"No bar of the {session} session enters the levels: a reconstruction, not a pre-registration."
-    )
+    prior_session = reference.get("prior_session")
+    moment = datetime.fromisoformat(now)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=NEW_YORK)
+    opening = datetime.fromisoformat(f"{session}T09:30:00").replace(tzinfo=NEW_YORK)
+    if moment < opening:
+        note = (
+            f"Ten traders, written before the 09:30 ET open on {session}. Levels come from the "
+            f"{prior_session} close ({close:.2f}) and ATR14 {atr:.2f}. Do not edit after 09:30 ET."
+        )
+    else:
+        note = (
+            f"The ten families of the tournament, generated on {now[:10]} from the "
+            f"{prior_session} close ({close:.2f}) and ATR14 ({atr:.2f}). "
+            f"No bar of the {session} session enters the levels: a reconstruction, not a pre-registration."
+        )
     return {
         "version": BULLETIN_VERSION,
         "ticker": ticker,
