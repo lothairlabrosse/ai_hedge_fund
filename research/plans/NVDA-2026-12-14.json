@@ -1,0 +1,93 @@
+{
+  "ticker": "NVDA",
+  "session": "2026-12-14",
+  "frozen_at": "2026-12-12T22:10:06-05:00",
+  "frozen_note": "Written on Saturday, before the Monday open. Levels come from the 0.5-ATR ladder announced on 2026-12-12; do not edit after 09:30 ET on 2026-12-14.",
+  "account_usd": 1000.0,
+  "risk_pct": 1.0,
+  "reference": {
+    "prior_close": 127.53,
+    "prior_session": "2026-12-11",
+    "atr14": 6.75,
+    "atr14_raw": 6.7479,
+    "atr_pct": 0.0529,
+    "adv": 342295895,
+    "prior_volume": 272607300,
+    "volume_ratio_20d": 0.7964,
+    "mom5_pct": -8.1262,
+    "ma20": 145.71,
+    "ma50": 184.84,
+    "w52_high": 243.37,
+    "w52_low": 123.88
+  },
+  "measured": {
+    "engine": "day-anchored ladder, entry at level, exit at prior close or the session close, 5 bps spread per side + 0.005/share",
+    "A_corrected": {"n": 203, "win_pct": 52.9, "mean_pct": 0.15, "t": 1.29, "ci95_pct": [-0.08, 0.39]},
+    "V2": {"n": 146, "win_pct": 55.7, "mean_pct": 0.32, "t": 1.46},
+    "B_breakout": {"n": 301, "win_pct": 23.5, "mean_pct": -0.18, "t": -1.42, "verdict": "refuted, kept as a control"},
+    "short_side": {"mean_pct": -0.40, "verdict": "impossible on a cash account; negative expectancy on margin"},
+    "verdict": "No variant has a 95% CI lower bound above zero. This session is a measured probe, not an edge."
+  },
+  "risk_display": {
+    "stop_distance_usd": 3.38,
+    "shares": 2,
+    "displayed_risk_usd": 6.76,
+    "displayed_risk_pct": 0.68,
+    "real_risk_pct_range": [1.84, 3.19],
+    "note": "ATR measures intraday range only; 87-94% of variance is the overnight gap (sigma 7.41% on 20 days). The stop is not a night-time control."
+  },
+  "policy": {
+    "positions_per_session": 1,
+    "first_fill_wins": true,
+    "exit_at_close": true,
+    "costs": {"spread_bps": 5.0, "commission_per_share": 0.005},
+    "cancel_rule": "a limit leg whose open is at or below its stop is dead for the session; a stop leg whose open is at or above its trigger is dead (no chasing)"
+  },
+  "legs": [
+    {
+      "id": "A",
+      "live": true,
+      "side": "long",
+      "order_type": "limit",
+      "qty": 2,
+      "entry": 124.16,
+      "stop": 120.78,
+      "target": 127.53,
+      "cancel_if_open_at_or_below": 120.78,
+      "expected_trigger_pct": 45.8,
+      "note": "the only live leg: -0.5 ATR dip, out at the prior close or at 16:00, whichever comes first"
+    },
+    {
+      "id": "V2",
+      "live": false,
+      "side": "long",
+      "order_type": "limit",
+      "qty": 1,
+      "entry": 122.47,
+      "stop": 117.41,
+      "target": 127.53,
+      "cancel_if_open_at_or_below": 117.41,
+      "expected_trigger_pct": 31.6,
+      "note": "measured, not traded: the deeper variant, one share"
+    },
+    {
+      "id": "B",
+      "live": false,
+      "side": "long",
+      "order_type": "stop",
+      "qty": 2,
+      "entry": 129.56,
+      "stop": 125.50,
+      "target": 137.66,
+      "cancel_if_open_at_or_above": 129.56,
+      "expected_trigger_pct": 63.2,
+      "note": "measured, not traded: the refuted breakout, kept as a control"
+    }
+  ],
+  "falsification": {
+    "trigger_calibration": "after 20 sessions, the journal Brier score must beat the always-cash baseline (0.458^2 = 0.21)",
+    "edge": "after 20 sessions, the mean P&L per traded session must have a 95% CI lower bound above 0, and must beat hold open-to-close on the same sessions",
+    "stop_ahead_of_check": "any gap that opens below 120.78 is recorded as a cancellation, never as a stop-out"
+  },
+  "settle": "../.venv/bin/python -m hedge_fund.paper.plan_audit --ticker NVDA --session 2026-12-14 --plan research/plans/NVDA-2026-12-14.json"
+}

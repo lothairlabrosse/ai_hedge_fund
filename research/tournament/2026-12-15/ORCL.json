@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "ticker": "ORCL",
+  "session": "2026-12-15",
+  "frozen_at": "2026-12-16T16:24:11-05:00",
+  "frozen_note": "The ten families of the tournament, generated on 2026-12-16 from the 2026-12-14 close (98.60) and ATR14 (4.69). No bar of the 2026-12-15 session enters the levels: a reconstruction, not a pre-registration.",
+  "capital_usd": 1000.0,
+  "sizing": "all-in, whole shares: qty = floor(capital_usd / fill price)",
+  "costs": {
+    "spread_bps": 5.0,
+    "commission_per_share": 0.005
+  },
+  "reference": {
+    "prior_close": 98.6,
+    "prior_session": "2026-12-14",
+    "prior_open": 99.57,
+    "prior_high": 103.5,
+    "prior_low": 97.44,
+    "atr14": 4.69,
+    "atr14_raw": 4.6857,
+    "atr_pct": 0.0476,
+    "adv": 32881345,
+    "prior_volume": 68991700,
+    "volume_ratio_20d": 2.0982,
+    "mom5_pct": 4.01,
+    "ma20": 105.49,
+    "ma50": 120.47,
+    "w52_high": 250.25,
+    "w52_low": 92.27
+  },
+  "traders": [
+    {
+      "id": "creux",
+      "name": "Le creux",
+      "rule": "limit at prior_close - 0.5 ATR14; stop prior_close - 1.0 ATR; out at the prior close or at 16:00; cancelled if the open is at or below the stop",
+      "kind": "limit",
+      "entry": 96.26,
+      "stop": 93.91,
+      "target": 98.6,
+      "cancel_if_open_at_or_below": 93.91,
+      "qty": 10,
+      "armed_today": true,
+      "expected_trigger_pct": 45.8,
+      "expects": "le prix touche 96,26 puis revient à 98,60 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 98.6
+      },
+      "thesis": "Hier ORCL a fait 6,10 % d'amplitude et a clôturé à 98,60. Un repli de 0,5 ATR (2,35) m'amène à 96,26 : j'achète là pour le retour sur la clôture d'hier, stop à 93,91, cible 98,60."
+    },
+    {
+      "id": "creux_profond",
+      "name": "Le creux profond",
+      "rule": "limit at prior_close - 0.75 ATR14; stop prior_close - 1.5 ATR; out at the prior close or at 16:00; cancelled if the open is at or below the stop",
+      "kind": "limit",
+      "entry": 95.08,
+      "stop": 91.57,
+      "target": 98.6,
+      "cancel_if_open_at_or_below": 91.57,
+      "qty": 10,
+      "armed_today": true,
+      "expected_trigger_pct": 31.6,
+      "expects": "le prix touche 95,08 puis revient à 98,60 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 98.6
+      },
+      "thesis": "Même pari, un cran plus bas : à 95,08 (−0,75 ATR) le titre a purgé 3,52 de plus que la clôture d'hier. Ce niveau n'est touché que dans 32 % des séances mesurées ; stop 91,57, cible 98,60."
+    },
+    {
+      "id": "cassure",
+      "name": "La cassure",
+      "rule": "buy-stop at prior_close + 0.3 ATR14; stop prior_close - 0.3 ATR; target prior_close + 1.5 ATR; cancelled if the open is at or above the trigger",
+      "kind": "stop",
+      "entry": 100.01,
+      "stop": 97.19,
+      "target": 105.64,
+      "cancel_if_open_at_or_above": 100.01,
+      "qty": 9,
+      "armed_today": true,
+      "expected_trigger_pct": 63.2,
+      "expects": "le prix casse 100,01 et monte à 105,64 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 105.64
+      },
+      "thesis": "Si le marché reprend la main, il devra d'abord repasser 100,01 (+0,3 ATR). J'achète la cassure à ce niveau, stop à 97,19 (−0,3 ATR), objectif 105,64 (+1,5 ATR)."
+    },
+    {
+      "id": "appui",
+      "name": "L'appui",
+      "rule": "limit at the prior session low; stop prior low - 0.5 ATR; target prior low + 0.5 ATR; exit at 16:00 if neither is touched; cancelled if the open is at or below the stop",
+      "kind": "limit",
+      "entry": 97.44,
+      "stop": 95.1,
+      "target": 99.79,
+      "cancel_if_open_at_or_below": 95.1,
+      "qty": 10,
+      "armed_today": true,
+      "expected_trigger_pct": 47.9,
+      "expects": "le prix touche 97,44 et rebondit jusqu'à 99,79 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 99.79
+      },
+      "thesis": "Le plus bas de la veille est 97,44 (plus bas 52 semaines : 92,27). J'achète l'appui à ce niveau, stop 95,10 (−0,5 ATR), objectif 99,79 (+0,5 ATR)."
+    },
+    {
+      "id": "exces",
+      "name": "L'excès de baisse",
+      "rule": "if mom5 <= -5 %: buy the open, stop 1.0 ATR below the open, out at 16:00; otherwise no trade",
+      "kind": "at_open",
+      "gate": {
+        "metric": "mom5_pct",
+        "op": "<=",
+        "value": -5.0
+      },
+      "gate_value_today": 4.01,
+      "armed_today": false,
+      "stop": {
+        "anchor": "open",
+        "atr_k": -1.0
+      },
+      "target": null,
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 19.0,
+      "expects": "le prix clôture au-dessus de son ouverture",
+      "expects_check": {
+        "metric": "close_above_open"
+      },
+      "thesis": "Sur cinq jours ORCL a fait 4,01 %. Ma règle : quand la baisse sur cinq jours atteint 5 %, je ne fais rien aujourd'hui : la condition n'est pas remplie."
+    },
+    {
+      "id": "scalp",
+      "name": "Le scalp du matin",
+      "rule": "buy the open every day; sell at +1 % of the open, stop at -1 % of the open, out at 16:00 otherwise",
+      "kind": "at_open",
+      "gate": null,
+      "armed_today": true,
+      "stop": {
+        "anchor": "open",
+        "pct": -1.0
+      },
+      "target": {
+        "anchor": "open",
+        "pct": 1.0
+      },
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 100.0,
+      "expects": "le prix prend 1 % au-dessus de l'ouverture avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": "open*1.01"
+      },
+      "thesis": "Hier ORCL a fait 6,10 % d'amplitude. J'achète l'ouverture, je vends à +1 %, stop à −1 %, et sinon je sors à la clôture. Pas de condition : je pars chaque matin."
+    },
+    {
+      "id": "suite",
+      "name": "La suite de hausse",
+      "rule": "if the prior close is above its 20-day average: buy the open, stop 1.0 ATR below the open, out at 16:00; otherwise no trade",
+      "kind": "at_open",
+      "gate": {
+        "metric": "prior_close_above_ma20"
+      },
+      "gate_value_today": false,
+      "armed_today": false,
+      "stop": {
+        "anchor": "open",
+        "atr_k": -1.0
+      },
+      "target": null,
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 56.0,
+      "expects": null,
+      "expects_check": null,
+      "thesis": "Ma règle : acheter l'ouverture seulement si la clôture de la veille est au-dessus de sa moyenne 20 jours. Elle est à 98,60 contre une MA20 à 105,49 : la condition n'est pas remplie, je reste en dehors du marché aujourd'hui."
+    },
+    {
+      "id": "gap",
+      "name": "Le gap",
+      "rule": "if the open gaps down 1.5 % or more (open <= prior_close * 0.985): buy the open, stop 1.0 ATR below the open, target the prior close, out at 16:00; otherwise no trade",
+      "kind": "at_open",
+      "gate": {
+        "metric": "gap_pct",
+        "op": "<=",
+        "value": -1.5,
+        "open_below": 97.12
+      },
+      "gate_value_today": null,
+      "armed_today": "conditional on the open",
+      "stop": {
+        "anchor": "open",
+        "atr_k": -1.0
+      },
+      "target": {
+        "anchor": "prior_close",
+        "value": 98.6
+      },
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 15.0,
+      "expects": "si le prix ouvre sous 97,12, il revient à 98,60 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 98.6
+      },
+      "thesis": "Ma règle : je n'achète qu'un trou d'ouverture d'au moins 1,5 % sous la clôture de la veille, soit une ouverture sous 97,12. Si le prix ouvre sous ce niveau, j'achète l'ouverture, stop 1 ATR sous l'ouverture, cible la clôture d'hier (98,60)."
+    },
+    {
+      "id": "retour",
+      "name": "Le retour au-dessus",
+      "rule": "at 11:00, if the price is above the day's official open: buy at the 11:00 print, stop 0.5 ATR below the open, target 0.5 ATR above the open, out at 16:00; otherwise no trade",
+      "kind": "at_time",
+      "time": "11:00",
+      "gate": {
+        "metric": "price_above_open_at_time"
+      },
+      "gate_value_today": null,
+      "armed_today": "conditional on 11:00",
+      "stop": {
+        "anchor": "open",
+        "atr_k": -0.5
+      },
+      "target": {
+        "anchor": "open",
+        "atr_k": 0.5
+      },
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 47.0,
+      "expects": "si à 11:00 le prix est au-dessus de l'ouverture, il va jusqu'à 0,5 ATR au-dessus",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": "open+0.5*atr"
+      },
+      "thesis": "À 11:00, si le prix est repassé au-dessus de l'ouverture du jour, j'achète : la matinée a alors effacé sa baisse. Stop à 0,5 ATR sous l'ouverture, objectif 0,5 ATR au-dessus, sortie à la clôture sinon."
+    },
+    {
+      "id": "spectateur",
+      "name": "Le spectateur",
+      "rule": "never trades: the one trader allowed to declare no trade",
+      "kind": "none",
+      "decision": "no_trade",
+      "armed_today": false,
+      "expected_trigger_pct": 0.0,
+      "expects": null,
+      "expects_check": null,
+      "thesis": "Je ne fais rien : aucune règle ne m'appartient. Hier ORCL a fait 6,10 % d'amplitude et a clôturé à 98,60."
+    }
+  ]
+}

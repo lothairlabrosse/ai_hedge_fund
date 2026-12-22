@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "ticker": "MSFT",
+  "session": "2026-12-15",
+  "frozen_at": "2026-12-15T08:49:21-05:00",
+  "frozen_note": "Ten traders, written before the 09:30 ET open on 2026-12-15. Levels come from the 2026-12-14 close (428.19) and ATR14 12.96. Do not edit after 09:30 ET.",
+  "capital_usd": 1000.0,
+  "sizing": "all-in, whole shares: qty = floor(capital_usd / fill price)",
+  "costs": {
+    "spread_bps": 5.0,
+    "commission_per_share": 0.005
+  },
+  "reference": {
+    "prior_close": 428.19,
+    "prior_session": "2026-12-14",
+    "prior_open": 441.0,
+    "prior_high": 443.05,
+    "prior_low": 427.95,
+    "atr14": 12.96,
+    "atr14_raw": 12.9636,
+    "atr_pct": 0.0303,
+    "adv": 27590705,
+    "prior_volume": 27078700,
+    "volume_ratio_20d": 0.9814,
+    "mom5_pct": -6.62,
+    "ma20": 477.31,
+    "ma50": 509.25,
+    "w52_high": 559.15,
+    "w52_low": 349.2
+  },
+  "traders": [
+    {
+      "id": "creux",
+      "name": "Le creux",
+      "rule": "limit at prior_close - 0.5 ATR14; stop prior_close - 1.0 ATR; out at the prior close or at 16:00; cancelled if the open is at or below the stop",
+      "kind": "limit",
+      "entry": 421.71,
+      "stop": 415.23,
+      "target": 428.19,
+      "cancel_if_open_at_or_below": 415.23,
+      "qty": 2,
+      "armed_today": true,
+      "expected_trigger_pct": 45.8,
+      "expects": "le prix touche 421,71 puis revient à 428,19 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 428.19
+      },
+      "thesis": "Hier MSFT a fait 3,4 % d'amplitude et a clôturé à 428,19 (-2,7 %). Un repli de 0,5 ATR (6,48) m'amène à 421,71 : j'achète là pour le retour sur la clôture de la veille (428,19). Stop à 415,23 ; si le prix ouvre sous le stop, le plan est mort et je ne cours pas après."
+    },
+    {
+      "id": "creux_profond",
+      "name": "Le creux profond",
+      "rule": "limit at prior_close - 0.75 ATR14; stop prior_close - 1.5 ATR; out at the prior close or at 16:00; cancelled if the open is at or below the stop",
+      "kind": "limit",
+      "entry": 418.47,
+      "stop": 408.75,
+      "target": 428.19,
+      "cancel_if_open_at_or_below": 408.75,
+      "qty": 2,
+      "armed_today": true,
+      "expected_trigger_pct": 31.6,
+      "expects": "le prix touche 418,47 puis revient à 428,19 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 428.19
+      },
+      "thesis": "Même pari, un cran plus bas : à 418,47 (−0,75 ATR) le titre a purgé 9,72 de plus que la clôture d'hier. Ce niveau n'est touché que dans 32 % des séances, mais c'est là que le retour vers 428,19 offre le plus de chemin. Stop à 408,75 (−1,5 ATR)."
+    },
+    {
+      "id": "cassure",
+      "name": "La cassure",
+      "rule": "buy-stop at prior_close + 0.3 ATR14; stop prior_close - 0.3 ATR; target prior_close + 1.5 ATR; cancelled if the open is at or above the trigger",
+      "kind": "stop",
+      "entry": 432.08,
+      "stop": 424.3,
+      "target": 447.63,
+      "cancel_if_open_at_or_above": 432.08,
+      "qty": 2,
+      "armed_today": true,
+      "expected_trigger_pct": 63.2,
+      "expects": "le prix casse 432,08 et monte à 447,63 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 447.63
+      },
+      "thesis": "Si le marché reprend la main, il devra d'abord repasser 432,08 (+0,3 ATR). J'achète la cassure à ce niveau, stop à 424,30 (−0,3 ATR), objectif 447,63 (+1,5 ATR). Ma famille a perdu de l'argent sur les 301 séances mesurées sur NVDA (−0,18 % par trade) ; je la rejoue quand même : c'est le seul moyen de voir si MSFT se comporte pareil."
+    },
+    {
+      "id": "appui",
+      "name": "L'appui",
+      "rule": "limit at the prior session low; stop prior low - 0.5 ATR; target prior low + 0.5 ATR; exit at 16:00 if neither is touched; cancelled if the open is at or below the stop",
+      "kind": "limit",
+      "entry": 427.95,
+      "stop": 421.47,
+      "target": 434.43,
+      "cancel_if_open_at_or_below": 421.47,
+      "qty": 2,
+      "armed_today": true,
+      "expected_trigger_pct": 47.9,
+      "expects": "le prix touche 427,95 et rebondit jusqu'à 434,43 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 434.43
+      },
+      "thesis": "Le plus bas de la veille est 427,95 (plus bas 52 semaines : 349,20). J'achète l'appui à ce niveau, stop 421,47 (−0,5 ATR), objectif 434,43 (+0,5 ATR). Si le niveau casse, je sors ; je ne moyenne pas à la baisse."
+    },
+    {
+      "id": "exces",
+      "name": "L'excès de baisse",
+      "rule": "if mom5 <= -5 %: buy the open, stop 1.0 ATR below the open, out at 16:00; otherwise no trade",
+      "kind": "at_open",
+      "gate": {
+        "metric": "mom5_pct",
+        "op": "<=",
+        "value": -5.0
+      },
+      "gate_value_today": -6.62,
+      "armed_today": true,
+      "stop": {
+        "anchor": "open",
+        "atr_k": -1.0
+      },
+      "target": null,
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 19.0,
+      "expects": "le prix clôture au-dessus de son ouverture",
+      "expects_check": {
+        "metric": "close_above_open"
+      },
+      "thesis": "Sur cinq jours MSFT a fait -6,6 %. Ma règle : quand la baisse sur cinq jours atteint 5 %, j'achète l'ouverture (c'est vrai dans 19 % des séances de NVDA) et je garde jusqu'à la clôture ; stop à 1 ATR sous l'ouverture. Aujourd'hui la condition est remplie : je suis acheteur à 09:30."
+    },
+    {
+      "id": "scalp",
+      "name": "Le scalp du matin",
+      "rule": "buy the open every day; sell at +1 % of the open, stop at -1 % of the open, out at 16:00 otherwise",
+      "kind": "at_open",
+      "gate": null,
+      "armed_today": true,
+      "stop": {
+        "anchor": "open",
+        "pct": -1.0
+      },
+      "target": {
+        "anchor": "open",
+        "pct": 1.0
+      },
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 100.0,
+      "expects": "le prix prend 1 % au-dessus de l'ouverture avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": "open*1.01"
+      },
+      "thesis": "Hier MSFT a fait 3,4 % d'amplitude. J'achète l'ouverture, je vends à +1 %, stop à −1 %, et sinon je sors à la clôture. Pas de condition : je pars chaque jour."
+    },
+    {
+      "id": "suite",
+      "name": "La suite de hausse",
+      "rule": "if the prior close is above its 20-day average: buy the open, stop 1.0 ATR below the open, out at 16:00; otherwise no trade",
+      "kind": "at_open",
+      "gate": {
+        "metric": "prior_close_above_ma20"
+      },
+      "gate_value_today": false,
+      "armed_today": false,
+      "stop": {
+        "anchor": "open",
+        "atr_k": -1.0
+      },
+      "target": null,
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 56.0,
+      "expects": null,
+      "expects_check": null,
+      "thesis": "Ma règle : acheter l'ouverture seulement si la clôture de la veille est au-dessus de sa moyenne 20 jours. Elle est à 428,19 contre une MA20 à 477,31 : le titre est 10,3 % en dessous. Condition non remplie — hors condition aujourd'hui, aucun ordre."
+    },
+    {
+      "id": "gap",
+      "name": "Le gap",
+      "rule": "if the open gaps down 1.5 % or more (open <= prior_close * 0.985): buy the open, stop 1.0 ATR below the open, target the prior close, out at 16:00; otherwise no trade",
+      "kind": "at_open",
+      "gate": {
+        "metric": "gap_pct",
+        "op": "<=",
+        "value": -1.5,
+        "open_below": 421.77
+      },
+      "gate_value_today": null,
+      "armed_today": "conditional on the open",
+      "stop": {
+        "anchor": "open",
+        "atr_k": -1.0
+      },
+      "target": {
+        "anchor": "prior_close",
+        "value": 428.19
+      },
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 15.0,
+      "expects": "si le prix ouvre sous 421,77, il revient à 428,19 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 428.19
+      },
+      "thesis": "Ma règle : je n'achète qu'un trou d'ouverture d'au moins 1,5 % sous la clôture de la veille, soit une ouverture sous 421,77. Si le prix ouvre sous ce niveau, j'achète l'ouverture et je vise le retour sur 428,19 ; stop à 1 ATR sous l'ouverture. Hier le trou était de 0,25 % : pas assez. Je lis l'ouverture à 09:30."
+    },
+    {
+      "id": "retour",
+      "name": "Le retour au-dessus",
+      "rule": "at 11:00, if the price is above the day's official open: buy at the 11:00 print, stop 0.5 ATR below the open, target 0.5 ATR above the open, out at 16:00; otherwise no trade",
+      "kind": "at_time",
+      "time": "11:00",
+      "gate": {
+        "metric": "price_above_open_at_time"
+      },
+      "gate_value_today": null,
+      "armed_today": "conditional on 11:00",
+      "stop": {
+        "anchor": "open",
+        "atr_k": -0.5
+      },
+      "target": {
+        "anchor": "open",
+        "atr_k": 0.5
+      },
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 47.0,
+      "expects": "si à 11:00 le prix est au-dessus de l'ouverture, il va jusqu'à 0,5 ATR au-dessus",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": "open+0.5*atr"
+      },
+      "thesis": "À 11:00, si le prix est repassé au-dessus de l'ouverture du jour, j'achète : la matinée a alors effacé sa baisse. Stop à 0,5 ATR sous l'ouverture, objectif à 0,5 ATR au-dessus, sinon sortie à la clôture. Condition inconnue avant 09:30 — je la lis à 11:00."
+    },
+    {
+      "id": "spectateur",
+      "name": "Le spectateur",
+      "rule": "never trades: the one trader allowed to declare no trade",
+      "kind": "none",
+      "decision": "no_trade",
+      "armed_today": false,
+      "expected_trigger_pct": 0.0,
+      "expects": null,
+      "expects_check": null,
+      "thesis": "Je ne fais rien aujourd'hui — et je suis le seul à avoir le droit de le dire. Hier : 3,4 % d'amplitude, clôture à 428,19 (-2,7 %), MA20 à 477,31, plus bas 52 semaines 349,20. Un compte au comptant ne peut pas vendre à découvert : dans cette configuration, la position prudente est de ne rien faire. Je le note comme un choix, pas comme un non-déclenchement."
+    }
+  ]
+}

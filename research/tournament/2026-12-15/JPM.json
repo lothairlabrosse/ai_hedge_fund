@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "ticker": "JPM",
+  "session": "2026-12-15",
+  "frozen_at": "2026-12-15T08:49:22-05:00",
+  "frozen_note": "Ten traders, written before the 09:30 ET open on 2026-12-15. Levels come from the 2026-12-14 close (294.09) and ATR14 6.71. Do not edit after 09:30 ET.",
+  "capital_usd": 1000.0,
+  "sizing": "all-in, whole shares: qty = floor(capital_usd / fill price)",
+  "costs": {
+    "spread_bps": 5.0,
+    "commission_per_share": 0.005
+  },
+  "reference": {
+    "prior_close": 294.09,
+    "prior_session": "2026-12-14",
+    "prior_open": 304.1,
+    "prior_high": 304.75,
+    "prior_low": 292.86,
+    "atr14": 6.71,
+    "atr14_raw": 6.7107,
+    "atr_pct": 0.0228,
+    "adv": 7816850,
+    "prior_volume": 13948700,
+    "volume_ratio_20d": 1.7844,
+    "mom5_pct": -6.57,
+    "ma20": 317.3,
+    "ma50": 329.21,
+    "w52_high": 366.5,
+    "w52_low": 279.1
+  },
+  "traders": [
+    {
+      "id": "creux",
+      "name": "Le creux",
+      "rule": "limit at prior_close - 0.5 ATR14; stop prior_close - 1.0 ATR; out at the prior close or at 16:00; cancelled if the open is at or below the stop",
+      "kind": "limit",
+      "entry": 290.74,
+      "stop": 287.38,
+      "target": 294.09,
+      "cancel_if_open_at_or_below": 287.38,
+      "qty": 3,
+      "armed_today": true,
+      "expected_trigger_pct": 45.8,
+      "expects": "le prix touche 290,74 puis revient à 294,09 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 294.09
+      },
+      "thesis": "Hier JPM a fait 3,9 % d'amplitude et a clôturé à 294,09 (-2,9 %). Un repli de 0,5 ATR (3,36) m'amène à 290,74 : j'achète là pour le retour sur la clôture de la veille (294,09). Stop à 287,38 ; si le prix ouvre sous le stop, le plan est mort et je ne cours pas après."
+    },
+    {
+      "id": "creux_profond",
+      "name": "Le creux profond",
+      "rule": "limit at prior_close - 0.75 ATR14; stop prior_close - 1.5 ATR; out at the prior close or at 16:00; cancelled if the open is at or below the stop",
+      "kind": "limit",
+      "entry": 289.06,
+      "stop": 284.03,
+      "target": 294.09,
+      "cancel_if_open_at_or_below": 284.03,
+      "qty": 3,
+      "armed_today": true,
+      "expected_trigger_pct": 31.6,
+      "expects": "le prix touche 289,06 puis revient à 294,09 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 294.09
+      },
+      "thesis": "Même pari, un cran plus bas : à 289,06 (−0,75 ATR) le titre a purgé 5,03 de plus que la clôture d'hier. Ce niveau n'est touché que dans 32 % des séances, mais c'est là que le retour vers 294,09 offre le plus de chemin. Stop à 284,03 (−1,5 ATR)."
+    },
+    {
+      "id": "cassure",
+      "name": "La cassure",
+      "rule": "buy-stop at prior_close + 0.3 ATR14; stop prior_close - 0.3 ATR; target prior_close + 1.5 ATR; cancelled if the open is at or above the trigger",
+      "kind": "stop",
+      "entry": 296.1,
+      "stop": 292.08,
+      "target": 304.16,
+      "cancel_if_open_at_or_above": 296.1,
+      "qty": 3,
+      "armed_today": true,
+      "expected_trigger_pct": 63.2,
+      "expects": "le prix casse 296,10 et monte à 304,16 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 304.16
+      },
+      "thesis": "Si le marché reprend la main, il devra d'abord repasser 296,10 (+0,3 ATR). J'achète la cassure à ce niveau, stop à 292,08 (−0,3 ATR), objectif 304,16 (+1,5 ATR). Ma famille a perdu de l'argent sur les 301 séances mesurées sur NVDA (−0,18 % par trade) ; je la rejoue quand même : c'est le seul moyen de voir si JPM se comporte pareil."
+    },
+    {
+      "id": "appui",
+      "name": "L'appui",
+      "rule": "limit at the prior session low; stop prior low - 0.5 ATR; target prior low + 0.5 ATR; exit at 16:00 if neither is touched; cancelled if the open is at or below the stop",
+      "kind": "limit",
+      "entry": 292.86,
+      "stop": 289.51,
+      "target": 296.22,
+      "cancel_if_open_at_or_below": 289.51,
+      "qty": 3,
+      "armed_today": true,
+      "expected_trigger_pct": 47.9,
+      "expects": "le prix touche 292,86 et rebondit jusqu'à 296,22 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 296.22
+      },
+      "thesis": "Le plus bas de la veille est 292,86 (plus bas 52 semaines : 279,10). J'achète l'appui à ce niveau, stop 289,51 (−0,5 ATR), objectif 296,22 (+0,5 ATR). Si le niveau casse, je sors ; je ne moyenne pas à la baisse."
+    },
+    {
+      "id": "exces",
+      "name": "L'excès de baisse",
+      "rule": "if mom5 <= -5 %: buy the open, stop 1.0 ATR below the open, out at 16:00; otherwise no trade",
+      "kind": "at_open",
+      "gate": {
+        "metric": "mom5_pct",
+        "op": "<=",
+        "value": -5.0
+      },
+      "gate_value_today": -6.57,
+      "armed_today": true,
+      "stop": {
+        "anchor": "open",
+        "atr_k": -1.0
+      },
+      "target": null,
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 19.0,
+      "expects": "le prix clôture au-dessus de son ouverture",
+      "expects_check": {
+        "metric": "close_above_open"
+      },
+      "thesis": "Sur cinq jours JPM a fait -6,6 %. Ma règle : quand la baisse sur cinq jours atteint 5 %, j'achète l'ouverture (c'est vrai dans 19 % des séances de NVDA) et je garde jusqu'à la clôture ; stop à 1 ATR sous l'ouverture. Aujourd'hui la condition est remplie : je suis acheteur à 09:30."
+    },
+    {
+      "id": "scalp",
+      "name": "Le scalp du matin",
+      "rule": "buy the open every day; sell at +1 % of the open, stop at -1 % of the open, out at 16:00 otherwise",
+      "kind": "at_open",
+      "gate": null,
+      "armed_today": true,
+      "stop": {
+        "anchor": "open",
+        "pct": -1.0
+      },
+      "target": {
+        "anchor": "open",
+        "pct": 1.0
+      },
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 100.0,
+      "expects": "le prix prend 1 % au-dessus de l'ouverture avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": "open*1.01"
+      },
+      "thesis": "Hier JPM a fait 3,9 % d'amplitude. J'achète l'ouverture, je vends à +1 %, stop à −1 %, et sinon je sors à la clôture. Pas de condition : je pars chaque jour."
+    },
+    {
+      "id": "suite",
+      "name": "La suite de hausse",
+      "rule": "if the prior close is above its 20-day average: buy the open, stop 1.0 ATR below the open, out at 16:00; otherwise no trade",
+      "kind": "at_open",
+      "gate": {
+        "metric": "prior_close_above_ma20"
+      },
+      "gate_value_today": false,
+      "armed_today": false,
+      "stop": {
+        "anchor": "open",
+        "atr_k": -1.0
+      },
+      "target": null,
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 56.0,
+      "expects": null,
+      "expects_check": null,
+      "thesis": "Ma règle : acheter l'ouverture seulement si la clôture de la veille est au-dessus de sa moyenne 20 jours. Elle est à 294,09 contre une MA20 à 317,30 : le titre est 7,3 % en dessous. Condition non remplie — hors condition aujourd'hui, aucun ordre."
+    },
+    {
+      "id": "gap",
+      "name": "Le gap",
+      "rule": "if the open gaps down 1.5 % or more (open <= prior_close * 0.985): buy the open, stop 1.0 ATR below the open, target the prior close, out at 16:00; otherwise no trade",
+      "kind": "at_open",
+      "gate": {
+        "metric": "gap_pct",
+        "op": "<=",
+        "value": -1.5,
+        "open_below": 289.68
+      },
+      "gate_value_today": null,
+      "armed_today": "conditional on the open",
+      "stop": {
+        "anchor": "open",
+        "atr_k": -1.0
+      },
+      "target": {
+        "anchor": "prior_close",
+        "value": 294.09
+      },
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 15.0,
+      "expects": "si le prix ouvre sous 289,68, il revient à 294,09 avant la clôture",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": 294.09
+      },
+      "thesis": "Ma règle : je n'achète qu'un trou d'ouverture d'au moins 1,5 % sous la clôture de la veille, soit une ouverture sous 289,68. Si le prix ouvre sous ce niveau, j'achète l'ouverture et je vise le retour sur 294,09 ; stop à 1 ATR sous l'ouverture. Hier le trou était de 0,40 % : pas assez. Je lis l'ouverture à 09:30."
+    },
+    {
+      "id": "retour",
+      "name": "Le retour au-dessus",
+      "rule": "at 11:00, if the price is above the day's official open: buy at the 11:00 print, stop 0.5 ATR below the open, target 0.5 ATR above the open, out at 16:00; otherwise no trade",
+      "kind": "at_time",
+      "time": "11:00",
+      "gate": {
+        "metric": "price_above_open_at_time"
+      },
+      "gate_value_today": null,
+      "armed_today": "conditional on 11:00",
+      "stop": {
+        "anchor": "open",
+        "atr_k": -0.5
+      },
+      "target": {
+        "anchor": "open",
+        "atr_k": 0.5
+      },
+      "exit": "close",
+      "qty": "all-in",
+      "expected_trigger_pct": 47.0,
+      "expects": "si à 11:00 le prix est au-dessus de l'ouverture, il va jusqu'à 0,5 ATR au-dessus",
+      "expects_check": {
+        "metric": "target_reached",
+        "value": "open+0.5*atr"
+      },
+      "thesis": "À 11:00, si le prix est repassé au-dessus de l'ouverture du jour, j'achète : la matinée a alors effacé sa baisse. Stop à 0,5 ATR sous l'ouverture, objectif à 0,5 ATR au-dessus, sinon sortie à la clôture. Condition inconnue avant 09:30 — je la lis à 11:00."
+    },
+    {
+      "id": "spectateur",
+      "name": "Le spectateur",
+      "rule": "never trades: the one trader allowed to declare no trade",
+      "kind": "none",
+      "decision": "no_trade",
+      "armed_today": false,
+      "expected_trigger_pct": 0.0,
+      "expects": null,
+      "expects_check": null,
+      "thesis": "Je ne fais rien aujourd'hui — et je suis le seul à avoir le droit de le dire. Hier : 3,9 % d'amplitude, clôture à 294,09 (-2,9 %), MA20 à 317,30, plus bas 52 semaines 279,10. Un compte au comptant ne peut pas vendre à découvert : dans cette configuration, la position prudente est de ne rien faire. Je le note comme un choix, pas comme un non-déclenchement."
+    }
+  ]
+}
