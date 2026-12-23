@@ -191,3 +191,110 @@ class Health(Envelope):
     root: str
     sessions: int
     journal_rows: int
+
+
+# ---------------------------------------------------------------------------
+# /api/paper — the write side, mounted only with --write and a bearer token
+
+
+class FundSummary(Envelope):
+    """A deployed paper fund in one row — the facts ``aihf paper list`` prints."""
+
+    name: str
+    mandate: str  # the FundSpec name the mandate was snapshotted from
+    universe: list[str]
+    cadence: str  # spec.cadence_label: "weekly", "every 5 minutes (09:30–16:00 ET)", …
+    capital: float
+    created: str
+    sessions: int
+    last_session: str | None = None
+    nav: float | None = None
+    halted: str | None = None  # the kill switch's reason while it is set
+    running: bool = False  # a runner process holds this fund
+
+
+class FundsResponse(Envelope):
+    root: str
+    funds: list[FundSummary]
+
+
+class FundDetail(FundSummary):
+    """One fund whole: the mandate it was deployed with, its last record, the decision waiting to execute."""
+
+    deployed: dict[str, Any]
+    latest: dict[str, Any] | None = None
+    pending: dict[str, float] | None = None
+
+
+class FundRequest(BaseModel):
+    """Deploy a saved mandate at a universe — the body of ``POST /api/paper/funds``."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: str
+    mandate: str
+    universe: list[str]
+
+
+class TickRequest(BaseModel):
+    """``POST /api/paper/funds/{name}/tick`` — nothing, or a session to backfill, or ``again`` for a redo."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    session: str | None = None
+    again: bool = False
+
+
+class TickResponse(Envelope):
+    fund: FundSummary
+    record: dict[str, Any]  # the SessionRecord the ledger appended, whole
+
+
+class HaltRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reason: str = Field(min_length=1)
+
+
+class MandateEntry(Envelope):
+    """A saved mandate on disk — the definition a fund is deployed from, or why it does not load."""
+
+    name: str
+    path: str
+    spec: dict[str, Any] | None = None
+    error: str | None = None
+
+
+class MandatesResponse(Envelope):
+    root: str
+    mandates: list[MandateEntry]
+
+
+class MandateSaved(Envelope):
+    name: str
+    path: str
+
+
+class StrategyEntry(Envelope):
+    """A strategy from the shipped library: a pod of analysts and the policy that blends them."""
+
+    name: str
+    title: str
+    spec: dict[str, Any]
+
+
+class StrategiesResponse(Envelope):
+    strategies: list[StrategyEntry]
+
+
+class AnalystEntry(Envelope):
+    """An analyst a custom strategy may be staffed with, and what it is allowed to do."""
+
+    name: str
+    approach: Literal["long_only", "long_short"]
+    horizon_days: int
+    llm: bool
+
+
+class AnalystsResponse(Envelope):
+    analysts: list[AnalystEntry]

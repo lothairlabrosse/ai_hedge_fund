@@ -66,7 +66,13 @@ aihf-api        # or: python -m hedge_fund.api — http://127.0.0.1:8000, docs o
 The paper tournament (`research/tournament/`) read over HTTP for a UI to draw:
 sessions, bulletins, the evening's audits, the journal, the leaderboard and the
 trades taken. Read-only; the contract a UI generates its types from is
-`/openapi.json`. See [`hedge_fund/api/README.md`](./hedge_fund/api/README.md).
+`/openapi.json`.
+
+Started with `--write --token "$HEDGE_FUND_API_TOKEN"`, the same server also
+offers `/api/paper`: deploy a saved mandate at a universe, tick a paper fund a
+session, halt it, resume it, save a new mandate (the same calls `aihf paper`
+makes). The tournament routes stay GET-only either way. See
+[`hedge_fund/api/README.md`](./hedge_fund/api/README.md).
 
 
 

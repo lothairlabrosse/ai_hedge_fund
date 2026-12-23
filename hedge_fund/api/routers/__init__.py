@@ -1,1 +1,1 @@
-"""One router per domain — the tournament today, the portfolio and the plans when they are served."""
+"""One router per domain — the tournament (always, read-only) and the paper funds (only with --write)."""
