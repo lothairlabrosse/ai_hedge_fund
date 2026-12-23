@@ -25,6 +25,43 @@ Invested 9 999.40 $ (99.99 %). One sector per line, six sectors. Measured
 1-year portfolio volatility with these weights: 15.7 % a year, against 33.0 %
 for the weighted average of the lines alone (NVDA alone: 53.5 %).
 
+## Marks — at the 2026-12-22 closes
+
+Read off the frozen file, which is never edited (`frozen.value`):
+
+```bash
+../.venv/bin/python -m hedge_fund.portfolio.frozen research/portfolio/2026-12-15.json \
+  NVDA=134.93 MSFT=458.91 AMZN=272.83 JPM=307.50 XOM=158.67 WMT=122.94
+```
+
+```
+  NVDA    12 x   134.93 =   1619.16   +9.15 %
+  MSFT     4 x   458.91 =   1835.64   +7.17 %
+  AMZN     7 x   272.83 =   1909.81   +7.72 %
+  JPM      5 x   307.50 =   1537.50   +4.56 %
+  XOM     13 x   158.67 =   2062.71   +4.92 %
+  WMT     13 x   122.94 =   1598.22   +0.28 %
+  total 10563.64 $  (+5.64 %)
+```
+
+| ticker | value | weight of the marked account |
+|---|---:|---:|
+| NVDA | 1 619.16 | 15.33 % |
+| MSFT | 1 835.64 | 17.38 % |
+| AMZN | 1 909.81 | 18.08 % |
+| JPM | 1 537.50 | 14.55 % |
+| XOM | 2 062.71 | 19.53 % |
+| WMT | 1 598.22 | 15.13 % |
+
+The weights above are on the marked total (10 563.64 $), not on the 10 000 $
+the file carries. Every one is still inside the 10–20 % band — low JPM
+14.55 %, high XOM 19.53 % — so the `rebalance` rule is not triggered and the
+allocation holds through the 2026-12-23 session: nothing new is written for
+that day. The next scheduled review is the first trading day of January 2027,
+Monday 4 January (the 1st falls on a Friday). XOM is the line with the least
+room: +3.0 % on XOM alone, the other lines standing still, takes it through
+20 % — and that breach is what would open a review.
+
 ## Why six lines and not ten
 
 Ten lines at $1,000 each, in whole shares, only invests $8,578 of the $10,000:
