@@ -57,6 +57,17 @@ With no arguments, this launches the interactive terminal app. It has two modes:
 - **Paper trading** — your funds, each with a ledger of real market days and fake money. Highlight a fund to see what its next run will do; press enter to run it through the next completed session (an approval step shows the exact decision about to execute before anything trades), `s` for its full session history, `h`/`r` for the kill switch. Build a new fund from the same list: strategies, capital, cadence, tickers, and it is live. Every session is appended to a hash-chained ledger in `~/.hedge-fund/paper/<name>/`, so NAV is a track record, not a reset.
 - **Backtesting** — replay a fund over history and watch its equity curve draw against its benchmark. Results are saved to `~/.hedge-fund/research/`. Fund definitions live in `~/.hedge-fund/mandates/` and carry no tickers; you pick the universe per backtest.
 
+### Tournament API
+
+```bash
+aihf-api        # or: python -m hedge_fund.api — http://127.0.0.1:8000, docs on /docs
+```
+
+The paper tournament (`research/tournament/`) read over HTTP for a UI to draw:
+sessions, bulletins, the evening's audits, the journal, the leaderboard and the
+trades taken. Read-only; the contract a UI generates its types from is
+`/openapi.json`. See [`hedge_fund/api/README.md`](./hedge_fund/api/README.md).
+
 
 
 ## Development
