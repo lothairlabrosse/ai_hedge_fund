@@ -5,8 +5,8 @@ description = "An AI-powered hedge fund: LLM investor agents and quant alpha mod
 authors = ["Virat Singh <virat.dot@gmail.com>"]
 license = "MIT"
 readme = "README.md"
-homepage = "https://github.com/virattt/ai-hedge-fund"
-repository = "https://github.com/virattt/ai-hedge-fund"
+homepage = "https://github.com/lothairlabrosse/ai_hedge_fund"
+repository = "https://github.com/lothairlabrosse/ai_hedge_fund"
 keywords = ["ai", "hedge-fund", "trading", "llm", "backtesting", "agents"]
 packages = [
     { include = "hedge_fund", from = "." }

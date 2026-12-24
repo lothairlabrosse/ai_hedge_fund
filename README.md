@@ -2,12 +2,10 @@
 
 This is a proof of concept for an AI-powered hedge fund. The goal of this project is to explore the use of AI to make trading decisions. This project is for **educational** purposes only and is not intended for real trading or investment.
 
-<img width="2400" height="1460" alt="image" src="https://github.com/user-attachments/assets/e3985623-c226-4c1a-a587-e03fb4eca31e" />
+<img width="2400" height="1460" alt="AI Hedge Fund system architecture" src="./assets/ai-hedge-fund-system.svg" />
 
 
 Note: the system does not actually make any trades.
-
-[![Twitter Follow](https://img.shields.io/twitter/follow/virattt?style=social)](https://twitter.com/virattt)
 
 ## Disclaimer
 
@@ -79,8 +77,8 @@ makes). The tournament routes stay GET-only either way. See
 ## Development
 
 ```bash
-git clone https://github.com/virattt/ai-hedge-fund.git
-cd ai-hedge-fund
+git clone https://github.com/lothairlabrosse/ai_hedge_fund.git
+cd ai_hedge_fund
 poetry install
 poetry run aihf
 poetry run pytest hedge_fund
@@ -98,7 +96,7 @@ poetry run pytest hedge_fund
 
 ## Feature Requests
 
-If you have a feature request, please open an [issue](https://github.com/virattt/ai-hedge-fund/issues) and make sure it is tagged with `enhancement`.
+If you have a feature request, please open an [issue](https://github.com/lothairlabrosse/ai_hedge_fund/issues) and make sure it is tagged with `enhancement`.
 
 ## License
 

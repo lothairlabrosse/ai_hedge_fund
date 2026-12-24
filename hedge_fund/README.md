@@ -1,9 +1,9 @@
 # v2 — AI Hedge Fund core
 
-> **Status: Work in progress.** A ground-up rebuild of the engine, developed
-> alongside the shipped v1 app (`src/`, `app/`) but not yet wired into it.
-> See [`../VISION.md`](../VISION.md) and [`../ROADMAP.md`](../ROADMAP.md) for
-> where this is headed.
+> **Status: Work in progress.** A ground-up rebuild of the engine, and the
+> only engine in this repository — the upstream v1 app (`src/`, `app/`) is not
+> part of it. See [`../VISION.md`](../VISION.md) and
+> [`../ROADMAP.md`](../ROADMAP.md) for where this is headed.
 
 v2 rebuilds the fund as a persistent, point-in-time-honest system, mirroring a
 real shop's hierarchy:
