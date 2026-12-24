@@ -1,9 +1,9 @@
 """The paper-fund routes — the write side, mounted only when the server runs with --write.
 
 What the CLI does with ``aihf paper``, asked over HTTP by a UI: list the funds,
-read one, deploy a saved mandate at a universe, advance a fund by a session,
-set the kill switch, clear it, save a new mandate, and read the strategy
-library the mandate is composed from.
+read one, read a fund's chain session by session, deploy a saved mandate at a
+universe, advance a fund by a session, set the kill switch, clear it, save a
+new mandate, and read the strategy library the mandate is composed from.
 
 Every route needs ``Authorization: Bearer <token>`` (the server's ``--token`` /
 ``$HEDGE_FUND_API_TOKEN``). Nothing is recomputed: the routes call the same
@@ -30,6 +30,9 @@ from hedge_fund.api.schemas import (
     FundSummary,
     FundsResponse,
     HaltRequest,
+    LedgerPoint,
+    LedgerResponse,
+    LedgerSessionView,
     MandateSaved,
     MandatesResponse,
     StrategiesResponse,
@@ -68,6 +71,36 @@ def fund(name: str, store: PaperStore = Depends(get_paper)) -> FundDetail:
         return FundDetail(**store.fund(name))
     except (Missing, Conflict, ValueError) as exc:
         raise _http(exc) from exc
+
+
+@router.get("/funds/{name}/ledger", response_model=LedgerResponse)
+def ledger(name: str, since: str | None = None, store: PaperStore = Depends(get_paper)) -> LedgerResponse:
+    """The fund's chain, oldest first — every recorded session, as a curve's points.
+
+    ``since`` keeps the sessions at or after it: what an incremental sync asks
+    for. Each point carries the record's own numbers; the record whole — the
+    trade executed, the decision taken, the marks behind it — is
+    ``GET /api/paper/funds/{name}/ledger/{session}``.
+    """
+    try:
+        points = store.ledger(name, since=since)
+    except (Missing, Conflict, ValueError) as exc:
+        raise _http(exc) from exc
+    return LedgerResponse(name=name, count=len(points), points=[LedgerPoint(**point) for point in points])
+
+
+@router.get("/funds/{name}/ledger/{session}", response_model=LedgerSessionView)
+def ledger_session(name: str, session: str, store: PaperStore = Depends(get_paper)) -> LedgerSessionView:
+    """One recorded session whole: the book after the close, the decision, the fills.
+
+    A session the chain never recorded is a 404 — the ledger on disk is the
+    only list this route reads, so a name that is not on it reaches no file.
+    """
+    try:
+        record = store.record(name, session)
+    except (Missing, Conflict, ValueError) as exc:
+        raise _http(exc) from exc
+    return LedgerSessionView(name=name, session=session, record=record)
 
 
 @router.post("/funds", status_code=201, response_model=FundDetail)

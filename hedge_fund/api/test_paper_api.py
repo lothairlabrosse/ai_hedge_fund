@@ -92,7 +92,15 @@ def test_write_mode_leaves_the_tournament_where_it_was(client):
     assert client.post("/api/tournament/sessions", headers=AUTH).status_code == 405
     assert client.post("/api/tournament/journal", json={}, headers=AUTH).status_code == 405
     paths = client.get("/openapi.json").json()["paths"]
-    assert {"/api/paper/funds", "/api/paper/mandates", "/api/paper/strategies", "/api/paper/analysts"} <= set(paths)
+    assert {
+        "/api/paper/funds",
+        "/api/paper/funds/{name}",
+        "/api/paper/funds/{name}/ledger",
+        "/api/paper/funds/{name}/ledger/{session}",
+        "/api/paper/mandates",
+        "/api/paper/strategies",
+        "/api/paper/analysts",
+    } <= set(paths)
 
 
 # ---------------------------------------------------------------------------
@@ -293,6 +301,84 @@ def test_a_session_that_is_not_the_next_one_is_422(deployed, stub_tick):
     stub_tick["raise"] = ValueError("alpha: session 2026-01-02 is not the next unrecorded session (2026-12-18)")
     response = deployed.post("/api/paper/funds/alpha/tick", json={"session": "2026-01-02"}, headers=AUTH)
     assert response.status_code == 422 and "next unrecorded session" in response.json()["detail"]
+
+
+# ---------------------------------------------------------------------------
+# the ledger: the history a curve is drawn from
+
+
+def test_an_empty_chain_answers_no_point(deployed):
+    body = deployed.get("/api/paper/funds/alpha/ledger", headers=AUTH).json()
+    assert body == {"name": "alpha", "count": 0, "points": []}
+
+
+def test_the_ledger_is_the_chain_oldest_first(deployed):
+    directory = deployed.app.state.paper.root / "alpha"
+    first = _append(directory, "2026-12-01", 100_000.0)
+    second = _append(directory, "2026-12-02", 101_000.0)
+    _append(directory, "2026-12-03", 99_500.0)
+    body = deployed.get("/api/paper/funds/alpha/ledger", headers=AUTH).json()
+    assert body["count"] == 3
+    assert [point["session"] for point in body["points"]] == ["2026-12-01", "2026-12-02", "2026-12-03"]
+    assert [point["nav"] for point in body["points"]] == [100_000.0, 101_000.0, 99_500.0]
+    assert body["points"][0] == {
+        "session": "2026-12-01",
+        "nav": 100_000.0,
+        "cash": 100_000.0,
+        "benchmark": "SPY",
+        "benchmark_close": 600.0,
+        "rebalance": True,
+        "positions": {},
+        "marks": {},
+        "prev_hash": None,
+        "hash": first.hash,
+    }
+    assert body["points"][1]["prev_hash"] == first.hash and body["points"][1]["hash"] == second.hash
+
+
+def test_since_answers_only_what_a_sync_does_not_have_yet(deployed):
+    directory = deployed.app.state.paper.root / "alpha"
+    for session, nav in (("2026-12-01", 100_000.0), ("2026-12-02", 101_000.0), ("2026-12-03", 99_500.0)):
+        _append(directory, session, nav)
+    body = deployed.get("/api/paper/funds/alpha/ledger?since=2026-12-02", headers=AUTH).json()
+    assert [point["session"] for point in body["points"]] == ["2026-12-02", "2026-12-03"]  # since is inclusive
+    assert body["count"] == 2
+    later = deployed.get("/api/paper/funds/alpha/ledger?since=2026-12-04", headers=AUTH).json()
+    assert later == {"name": "alpha", "count": 0, "points": []}
+
+
+def test_one_session_is_answered_whole(deployed):
+    directory = deployed.app.state.paper.root / "alpha"
+    record = _append(directory, SESSION, 100_000.0)
+    body = deployed.get(f"/api/paper/funds/alpha/ledger/{SESSION}", headers=AUTH).json()
+    assert (body["name"], body["session"]) == ("alpha", SESSION)
+    assert body["record"]["hash"] == record.hash and body["record"]["universe"] == ["AAPL", "MSFT"]
+    # the record whole: the fields a curve point leaves out are here
+    assert {"executed", "decision", "code_version", "mandate_hash", "marks", "positions"} <= set(body["record"])
+    assert body["record"]["executed"] is None and body["record"]["decision"] is None  # nothing traded yet
+
+
+def test_a_minute_funds_bars_keep_their_place_on_the_chain(deployed):
+    directory = deployed.app.state.paper.root / "alpha"
+    _append(directory, "2026-12-18T09:30:00", 100_000.0)
+    _append(directory, "2026-12-18T09:35:00", 100_200.0)
+    body = deployed.get("/api/paper/funds/alpha/ledger", headers=AUTH).json()
+    assert [point["session"] for point in body["points"]] == ["2026-12-18T09:30:00", "2026-12-18T09:35:00"]
+    whole = deployed.get("/api/paper/funds/alpha/ledger/2026-12-18T09:35:00", headers=AUTH).json()
+    assert whole["record"]["session"] == "2026-12-18T09:35:00" and whole["record"]["nav"] == 100_200.0
+
+
+def test_a_session_the_chain_never_recorded_is_404(deployed):
+    assert deployed.get(f"/api/paper/funds/alpha/ledger/{SESSION}", headers=AUTH).status_code == 404
+    assert deployed.get("/api/paper/funds/alpha/ledger/not-a-session", headers=AUTH).status_code == 404
+    assert deployed.get("/api/paper/funds/nope/ledger", headers=AUTH).status_code == 404
+    assert deployed.get(f"/api/paper/funds/nope/ledger/{SESSION}", headers=AUTH).status_code == 404
+
+
+def test_the_ledger_routes_need_the_bearer_token(client):
+    for path in ("/api/paper/funds/alpha/ledger", f"/api/paper/funds/alpha/ledger/{SESSION}"):
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers={"Authorization": "Bearer wrong"}).status_code == 401
 
 
 # ---------------------------------------------------------------------------

@@ -55,6 +55,26 @@ def _root(value: Path | str | None, env: str, default: Path) -> Path:
     return Path(configured).expanduser() if configured else default
 
 
+# What a curve is drawn from: the book at the close, its mark, its place in the chain.
+LEDGER_POINT_FIELDS = (
+    "session",
+    "nav",
+    "cash",
+    "benchmark",
+    "benchmark_close",
+    "rebalance",
+    "positions",
+    "marks",
+    "prev_hash",
+    "hash",
+)
+
+
+def _point(record: SessionRecord) -> dict[str, Any]:
+    """One record as a curve point — the record whole is ``PaperStore.record``."""
+    return record.model_dump(mode="json", include=set(LEDGER_POINT_FIELDS))
+
+
 class PaperStore:
     """The deployed funds and the mandate library — read fresh, written through the CLI's own calls."""
 
@@ -103,6 +123,30 @@ class PaperStore:
         detail["latest"] = latest.model_dump(mode="json") if latest is not None else None
         detail["pending"] = dict(latest.decision.final_weights) if latest is not None and latest.decision is not None else None
         return detail
+
+    # -- the chain, session by session
+
+    def ledger(self, name: str, *, since: str | None = None) -> list[dict[str, Any]]:
+        """The fund's chain, oldest first — one point per recorded session.
+
+        ``since`` keeps the sessions at or after it: an incremental sync asks
+        for what it does not have yet and reads nothing it already saw. Each
+        point is the record's own numbers; the record whole (the trade
+        executed, the decision taken) is :meth:`record`, one session at a time.
+        """
+        records = Ledger(self.directory(name)).records(since=since)
+        return [_point(record) for record in records]
+
+    def record(self, name: str, session: str) -> dict[str, Any]:
+        """One recorded session whole — a session the chain never recorded is a 404.
+
+        The session is looked up among the ones the ledger lists, never built
+        into a path: a string that is not on the chain reaches no file.
+        """
+        ledger = Ledger(self.directory(name))
+        if session not in ledger.sessions():
+            raise Missing(f"{name}: no recorded session {session!r}")
+        return ledger.read(session).model_dump(mode="json")
 
     # -- mandates
 

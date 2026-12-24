@@ -226,6 +226,37 @@ class FundDetail(FundSummary):
     pending: dict[str, float] | None = None
 
 
+class LedgerPoint(Envelope):
+    """One session of a fund's chain as a curve point: the book, its mark, its place in the chain."""
+
+    session: str
+    nav: float
+    cash: float
+    benchmark: str
+    benchmark_close: float
+    rebalance: bool
+    positions: dict[str, int] = Field(default_factory=dict)
+    marks: dict[str, float] = Field(default_factory=dict)
+    prev_hash: str | None = None
+    hash: str = ""
+
+
+class LedgerResponse(Envelope):
+    """The fund's chain, oldest first — the history a curve is drawn from, in one call."""
+
+    name: str
+    count: int
+    points: list[LedgerPoint]
+
+
+class LedgerSessionView(Envelope):
+    """One recorded session whole: the book after the close, the trade executed, the decision taken."""
+
+    name: str
+    session: str
+    record: dict[str, Any]  # the SessionRecord as the ledger wrote it, whole
+
+
 class FundRequest(BaseModel):
     """Deploy a saved mandate at a universe — the body of ``POST /api/paper/funds``."""
 

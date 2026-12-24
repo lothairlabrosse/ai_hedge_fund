@@ -10,7 +10,9 @@ A **paper fund** is the other thing: the user's own desk under
 `~/.hedge-fund/paper/<name>/`, the one `aihf paper` deploys and ticks. Started
 with `--write` and a token, the server also offers `/api/paper` — deploy a
 saved mandate at a universe, advance the fund a session, halt it, resume it,
-save a new mandate. The tournament routes stay GET-only either way.
+save a new mandate, and read a fund's chain session by session (the points a
+NAV curve and its drawdown are drawn from). The tournament routes stay GET-only
+either way.
 
 ```bash
 python -m hedge_fund.api                            # http://127.0.0.1:8000, docs on /docs
@@ -56,6 +58,8 @@ token). Every route under `/api/paper` — reads included — demands
 |---|---|---|
 | `GET /api/paper/funds` | every deployed fund: mandate, universe, cadence, capital, sessions, last session, NAV, halt, runner | `aihf paper list` |
 | `GET /api/paper/funds/{name}` | one fund whole: that row + the mandate snapshot (`fund.yaml`), the last record, the pending decision's weights | `aihf paper status <name>` |
+| `GET /api/paper/funds/{name}/ledger?since=` | the fund's chain, oldest first — one point per recorded session (`session, nav, cash, benchmark, benchmark_close, rebalance, positions, marks, prev_hash, hash`); `since` keeps the sessions at or after it (inclusive), what an incremental sync asks for. `superseded/` records are off the chain and never listed | `aihf paper`, `s` — a fund's history |
+| `GET /api/paper/funds/{name}/ledger/{session}` | one recorded session whole: the `SessionRecord` as the ledger wrote it — `executed`, `decision`, `marks`, `universe`, the hash chain. A session the chain never recorded is a `404` | `aihf paper`, `s` — a fund's history |
 | `POST /api/paper/funds` | deploy a saved mandate at a universe — body `{name, mandate, universe}`, `mandate` is a name under the mandates folder, not a path | `aihf paper create <name> --mandate … --universe …` |
 | `POST /api/paper/funds/{name}/tick` | advance one session (idempotent); body `{session?, again?}` — `session` backfills the next unrecorded one, `again` re-runs the last (`--again`) | `aihf paper tick <name>` |
 | `POST /api/paper/funds/{name}/halt` | set the kill switch — body `{reason}` | `aihf paper halt <name> --reason …` |
@@ -113,6 +117,9 @@ curl -s -H "$T" localhost:8000/api/paper/mandates | jq '.mandates[] | {name, err
 curl -s -H "$T" -H 'Content-Type: application/json' -X POST localhost:8000/api/paper/funds \
      -d '{"name": "alpha", "mandate": "my-desk", "universe": ["AAPL", "MSFT"]}' | jq '{name, mandate, cadence}'
 curl -s -H "$T" -X POST localhost:8000/api/paper/funds/alpha/tick | jq '.record | {session, nav}'
+curl -s -H "$T" localhost:8000/api/paper/funds/alpha/ledger | jq '.points[] | {session, nav, benchmark_close}'
+curl -s -H "$T" 'localhost:8000/api/paper/funds/alpha/ledger?since=2026-12-15' | jq '.count'   # only what a sync does not have
+curl -s -H "$T" localhost:8000/api/paper/funds/alpha/ledger/2026-12-18 | jq '.record.executed'
 curl -s -H "$T" -H 'Content-Type: application/json' -X POST localhost:8000/api/paper/funds/alpha/halt \
      -d '{"reason": "manual stop"}' | jq '{name, halted}'
 curl -s -H "$T" -X POST localhost:8000/api/paper/funds/alpha/resume | jq '{name, halted}'
@@ -128,7 +135,7 @@ store.py          the root, a session folder, its bulletins, its audits, the jou
 paper.py          PaperStore — the deployed funds and the mandate library, written through the CLI's calls
 schemas.py        the pydantic envelopes — the contract a UI reads off /openapi.json
 routers/tournament.py   the seven routes, answering from tournament.read_audits / render* / leaderboard
-routers/paper.py        the ten write-mode routes, behind require_token
+routers/paper.py        the twelve write-mode routes, behind require_token
 ```
 
 The bulletin and the audit files are versioned (`version: 1`) and served whole;
