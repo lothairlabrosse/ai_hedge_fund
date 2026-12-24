@@ -1,12 +1,14 @@
 """api — the tournament over HTTP is the page the CLI prints, read as JSON.
 
 The tests read the checkout's own research/tournament: the 2026-12-15 session
-is settled, the 2026-12-23 one is still only written before the open — the two
-states the API has to tell apart. No network: the API never fetches a bar, it
-reads the files the settlement wrote.
+is settled. The other state the API has to tell apart — a session written
+before the open, bulletin and no verdict yet — is rebuilt here from the
+2026-12-23 bulletins, because that session too is settled on disk now. No
+network: the API never fetches a bar, it reads the files the settlement wrote.
 """
 
 import json
+import shutil
 
 import pytest
 from fastapi.testclient import TestClient
@@ -43,6 +45,34 @@ def client():
     return TestClient(create_app(root=DEFAULT_ROOT))
 
 
+@pytest.fixture(scope="module")
+def pre_open_root(tmp_path_factory):
+    """The checkout's tournament with the 2026-12-23 session back before its open.
+
+    Both sessions on disk are settled today; the routes still have to tell a
+    bulletin-only session apart from a settled one. So the root is rebuilt:
+    the 2026-12-15 session whole, the 2026-12-23 bulletins without their
+    audits, and the journal as it stood before that evening.
+    """
+    root = tmp_path_factory.mktemp("tournament")
+    shutil.copytree(DEFAULT_ROOT / SETTLED, root / SETTLED)
+    session = root / PENDING
+    session.mkdir()
+    for path in (DEFAULT_ROOT / PENDING).glob("*.json"):
+        if not path.name.endswith(".audit.json"):
+            shutil.copy(path, session / path.name)
+    lines = (DEFAULT_ROOT / JOURNAL_FILE).read_text(encoding="utf-8").splitlines()
+    before = [line for line in lines if line.strip() and json.loads(line)["session"] < PENDING]
+    (root / JOURNAL_FILE).write_text("\n".join(before) + "\n", encoding="utf-8")
+    return root
+
+
+@pytest.fixture
+def pre_open(pre_open_root):
+    """A client whose newest session is still only written before the open."""
+    return TestClient(create_app(root=pre_open_root))
+
+
 @pytest.fixture
 def audits():
     return read_audits(DEFAULT_ROOT / SETTLED)
@@ -54,12 +84,13 @@ def journal():
 
 
 def test_health_reads_the_checkouts_tournament(client, journal):
+    sessions = sum(1 for path in DEFAULT_ROOT.iterdir() if path.is_dir())
     body = client.get("/health").json()
-    assert body == {"status": "ok", "root": str(DEFAULT_ROOT), "sessions": 2, "journal_rows": len(journal)}
+    assert body == {"status": "ok", "root": str(DEFAULT_ROOT), "sessions": sessions, "journal_rows": len(journal)}
 
 
-def test_sessions_are_listed_newest_first_and_say_which_one_is_settled(client):
-    sessions = client.get("/api/tournament/sessions").json()["sessions"]
+def test_sessions_are_listed_newest_first_and_say_which_one_is_settled(pre_open):
+    sessions = pre_open.get("/api/tournament/sessions").json()["sessions"]
     assert [session["session"] for session in sessions] == [PENDING, SETTLED]
     pending, settled = sessions
     assert pending["settled"] is False and pending["audited"] == [] and len(pending["tickers"]) == 20
@@ -85,8 +116,8 @@ def test_a_settled_session_is_the_evening_page_the_cli_prints(client, audits, jo
     assert body["page"] == page
 
 
-def test_a_session_written_before_the_open_has_rows_but_no_page(client):
-    body = client.get(f"/api/tournament/sessions/{PENDING}").json()
+def test_a_session_written_before_the_open_has_rows_but_no_page(pre_open):
+    body = pre_open.get(f"/api/tournament/sessions/{PENDING}").json()
     assert body["settled"] is False and body["audited"] == []
     assert body["summary"] is None and body["page"] is None
     assert body["rows"] and all(row["settled"] is False and row["summary"] is None for row in body["rows"])
@@ -103,8 +134,8 @@ def test_a_settled_ticker_carries_both_the_bulletin_and_the_audit(client, audits
     assert body["page"] == render(audit)
 
 
-def test_the_twenty_third_carries_its_pre_registration_and_no_verdict_yet(client):
-    body = client.get(f"/api/tournament/sessions/{PENDING}/tickers/nvda").json()
+def test_the_twenty_third_carries_its_pre_registration_and_no_verdict_yet(pre_open):
+    body = pre_open.get(f"/api/tournament/sessions/{PENDING}/tickers/nvda").json()
     assert body["ticker"] == "NVDA" and body["settled"] is False
     assert body["audit"] is None and body["page"] is None
     note = body["bulletin"]["frozen_note"]
@@ -140,8 +171,8 @@ def test_the_trades_can_be_read_as_the_clis_own_table(client, audits):
     assert blocks.text == render_trade_details(audits, only="gagnants") + "\n"
 
 
-def test_trades_on_a_session_not_settled_yet_are_a_409(client):
-    response = client.get(f"/api/tournament/sessions/{PENDING}/trades")
+def test_trades_on_a_session_not_settled_yet_are_a_409(pre_open):
+    response = pre_open.get(f"/api/tournament/sessions/{PENDING}/trades")
     assert response.status_code == 409
     assert "not settled yet" in response.json()["detail"]
 
